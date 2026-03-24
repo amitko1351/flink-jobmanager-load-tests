@@ -1,0 +1,19 @@
+apiVersion: flink.apache.org/v1beta1
+kind: FlinkSessionJob
+metadata:
+  name: metadata-stress-job
+  namespace: default
+spec:
+  deploymentName: flink-session-cluster
+  job:
+    # Important: Adjust the jarURI to point to where the fat JAR is hosted within your cluster environment
+    jarURI: local:///opt/flink/usrlib/metadata-stress-job-1.0-SNAPSHOT.jar
+    entryClass: com.example.flink.MetadataStressJob
+    parallelism: 1
+    upgradeMode: stateless
+  flinkConfiguration:
+    # CRITICAL: Setting this to "false" prevents the JobManager from combining chaining operators.
+    # It forces the generation of 3000 separate subtasks (one per mapper), dramatically
+    # increasing the metadata overhead and execution tracking work for the JobManager,
+    # specifically to induce stress on a larger 1GB memory cluster.
+    pipeline.operator-chaining: "false"

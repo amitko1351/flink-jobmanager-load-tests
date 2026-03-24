@@ -1,0 +1,33 @@
+plugins {
+    id 'java'
+    // Shadow plugin to build fat JARs, which Flink clusters typically require
+    id 'com.github.johnrengelman.shadow' version '8.1.1'
+}
+
+group = 'com.example.flink'
+version = '1.0-SNAPSHOT'
+
+repositories {
+    mavenCentral()
+}
+
+ext {
+    javaVersion = '11'
+    flinkVersion = '1.18.0'
+}
+
+sourceCompatibility = javaVersion
+targetCompatibility = javaVersion
+
+dependencies {
+    // Flink dependencies are 'compileOnly' when building a job fat-jar
+    // This strictly prevents packaging the framework into your job JAR
+    compileOnly "org.apache.flink:flink-streaming-java:${flinkVersion}"
+    compileOnly "org.apache.flink:flink-clients:${flinkVersion}"
+}
+
+shadowJar {
+    manifest {
+        attributes 'Main-Class': 'com.example.flink.MetadataStressJob'
+    }
+}
